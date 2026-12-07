@@ -809,3 +809,17 @@ body{min-width:320px}
   .sidebar{transition:none}
   *{scroll-behavior:auto!important}
 }
+
+
+/* Public demo account hints */
+.landing-demo-access{max-width:1170px;margin:0 auto 82px;padding:27px 32px;border:1px solid #3c354d;border-radius:12px;background:linear-gradient(110deg,#201c2b,#17161e);display:flex;align-items:center;justify-content:space-between;gap:28px}
+.landing-demo-access h2{margin:8px 0 6px;font-size:21px;letter-spacing:-.5px}
+.landing-demo-access p{margin:0;color:#a6a2b0;font-size:12px;line-height:1.6}
+.landing-demo-credentials{display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:#aaa6b4;font-size:12px}
+.landing-demo-credentials span{display:grid;gap:5px}
+.landing-demo-credentials b{color:#fff;font-size:14px}
+.landing-demo-credentials a{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:7px;background:#8061df;color:white;font-weight:600;white-space:nowrap}
+.demo-login-hint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px solid #493d65;border-radius:8px;background:#211c2d;color:#bdb5d0;font-size:12px}
+.demo-login-hint strong{color:#d8caff;margin-right:3px}
+.demo-login-hint b{color:#fff;font-weight:600}
+@media(max-width:620px){.landing-demo-access{margin:0 18px 58px;padding:22px;align-items:flex-start;flex-direction:column}.landing-demo-credentials{gap:14px}.demo-login-hint{align-items:flex-start;flex-direction:column;gap:7px}}
