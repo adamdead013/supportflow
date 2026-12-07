@@ -964,3 +964,13 @@ body{min-width:320px}
   from {opacity:.65;filter:brightness(.9)}
   to {opacity:1;filter:brightness(1.35)}
 }
+
+
+/* Allow programmatic edge auto-scroll while a mobile customer card is held. */
+@media (max-width:850px) and (pointer:coarse) {
+  body.mobile-card-drag-active {
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    scroll-behavior:auto!important;
+  }
+}
