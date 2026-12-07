@@ -888,3 +888,9 @@ body{min-width:320px}
   .customer-drag-handle:active{background:rgba(167,139,250,.25);border-color:#a78bfa}
 }
 @media(min-width:851px){.customer-drag-handle{display:none}}
+
+@media(max-width:850px){
+  .customer-drag-handle{display:none!important}
+  .customer-card{touch-action:pan-y}
+  .customer-card.customer-card-dragging{opacity:.88;box-shadow:0 18px 44px #0008;outline:2px solid #a78bfa;transition:none!important;will-change:transform}
+}
