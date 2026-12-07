@@ -82,7 +82,7 @@ export const data = {
     }
 
     return result.data;
-  }
+  },
   async createTicket(client: Client, organizationId: string, userId: string, input: { subject: string; customer_id: string; assignee_id?: string | null; priority: Database["public"]["Enums"]["ticket_priority"]; category: string; description?: string; internal?: boolean }) {
     const ticketId = unwrap(await client.rpc("create_ticket", { org_id: organizationId, customer: input.customer_id, ticket_subject: input.subject.trim(), ticket_priority: input.priority, ticket_category: input.category, assigned_to: input.assignee_id ?? null, first_message: input.description?.trim() || null, first_message_internal: input.internal ?? false }));
     const result = await client.from("tickets").select("*").eq("id", ticketId).single();
