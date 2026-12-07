@@ -562,47 +562,63 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
   } const save = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const values = new FormData(event.currentTarget); const input = { name: String(values.get("name") || "").trim(), email: String(values.get("email") || "").trim(), company: String(values.get("company") || "").trim(), plan: String(values.get("plan") || "Starter") }; if (editing) onUpdate(editing.id, input); else onCreate(input); setEditing(null); setFormOpen(false); }; return <><PageHeading eyebrow="КЛИЕНТЫ И ОБРАЩЕНИЯ" title="Клиенты" description="Знакомьтесь с людьми, которые стоят за каждым обращением." actions={<><button className="button subtle" onClick={() => { const input = document.getElementById("customer-search"); input?.focus(); }}><Search size={15} /> Найти клиента</button>{canManage && <button className="button primary" onClick={() => setFormOpen(true)}><Plus size={15} /> Добавить клиента</button>}</>} /><div className="customer-toolbar"><div className="table-search customer-search"><Search size={15} /><input id="customer-search" placeholder="Поиск клиентов…" value={search} onChange={e => setSearch(e.target.value)} /></div><span className="results-label">{listed.length} {listed.length === 1 ? "клиент" : listed.length < 5 ? "клиента" : "клиентов"}</span></div><div className="customer-grid">{orderedListed.map(c => { const count = tickets.filter(t => t.customer === c.id).length; const last = tickets.find(t => t.customer === c.id); return <article
       className={`panel customer-card ${draggedCustomer === c.id ? "customer-card-dragging mobile-customer-touch-dragging" : ""} ${dropTarget === c.id ? "customer-card-drop-target" : ""}`}
       key={c.id}
-      style={mobileCustomerDrag?.customerId === c.id && mobilePressStart.current ? { transform: `translate3d(0, ${mobileCustomerDrag.y - mobilePressStart.current.y}px, 0)`, zIndex: 30, position: "relative" } : undefined}
       draggable={typeof window === "undefined" ? true : !window.matchMedia("(pointer: coarse)").matches}
-      onTouchStart={event => {
-        if ((event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
-        const touch = event.touches[0];
-        if (!touch) return;
-        mobilePressStart.current = { x: touch.clientX, y: touch.clientY, customerId: c.id };
+      onPointerDown={event => {
+        if (event.pointerType !== "touch" || (event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+        const card = event.currentTarget;
+        mobilePressStart.current = { x: event.clientX, y: event.clientY, customerId: c.id };
+        card.setPointerCapture(event.pointerId);
         mobilePressTimer.current = window.setTimeout(() => {
-          if (mobilePressStart.current?.customerId !== c.id) return;
+          const origin = mobilePressStart.current;
+          if (!origin || origin.customerId !== c.id) return;
           setDraggedCustomer(c.id);
-          setMobileCustomerDrag({ customerId: c.id, y: mobilePressStart.current.y });
-          if (navigator.vibrate) navigator.vibrate(25);
-        }, 350);
+          setMobileCustomerDrag({ customerId: c.id, y: origin.y });
+          card.classList.add("mobile-customer-touch-dragging");
+          if (navigator.vibrate) navigator.vibrate(18);
+        }, 320);
       }}
-      onTouchMove={event => {
-        const start = mobilePressStart.current;
-        const touch = event.touches[0];
-        if (!start || start.customerId !== c.id || !touch) return;
-        if (mobileCustomerDrag?.customerId !== c.id) {
-          if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) {
+      onPointerMove={event => {
+        if (event.pointerType !== "touch") return;
+        const origin = mobilePressStart.current;
+        if (!origin || origin.customerId !== c.id) return;
+        if (draggedCustomer !== c.id) {
+          const dy = event.clientY - origin.y;
+          const dx = event.clientX - origin.x;
+          if (Math.hypot(dx, dy) > 7) {
             if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
             mobilePressTimer.current = null;
-            mobilePressStart.current = null;
+            window.scrollBy(0, -dy);
+            mobilePressStart.current = { x: event.clientX, y: event.clientY, customerId: c.id };
           }
           return;
         }
         if (event.cancelable) event.preventDefault();
-        setMobileCustomerDrag({ customerId: c.id, y: touch.clientY });
+        event.currentTarget.style.transform = `translate3d(0, ${event.clientY - origin.y}px, 0)`;
+        event.currentTarget.style.zIndex = "30";
+        document.querySelector(".mobile-customer-drop-zone")?.classList.toggle("is-active", event.clientY < 190);
       }}
-      onTouchEnd={event => {
-        const touch = event.changedTouches[0];
+      onPointerUp={event => {
+        if (event.pointerType !== "touch") return;
+        const origin = mobilePressStart.current;
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
-        if (touch && mobilePressStart.current?.customerId === c.id && mobileCustomerDrag?.customerId === c.id && touch.clientY < 190) onCreateTicket(c.id);
+        if (origin?.customerId === c.id && draggedCustomer === c.id && event.clientY < 190) onCreateTicket(c.id);
+        event.currentTarget.style.transform = "";
+        event.currentTarget.style.zIndex = "";
+        event.currentTarget.classList.remove("mobile-customer-touch-dragging");
+        document.querySelector(".mobile-customer-drop-zone")?.classList.remove("is-active");
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
         setDraggedCustomer(null);
       }}
-      onTouchCancel={() => {
+      onPointerCancel={event => {
+        if (event.pointerType !== "touch") return;
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
+        event.currentTarget.style.transform = "";
+        event.currentTarget.style.zIndex = "";
+        event.currentTarget.classList.remove("mobile-customer-touch-dragging");
+        document.querySelector(".mobile-customer-drop-zone")?.classList.remove("is-active");
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
         setDraggedCustomer(null);
