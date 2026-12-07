@@ -743,3 +743,69 @@ button :is(span, small) {
 @media(max-width:600px){
   .site-credit{padding:13px 16px;flex-wrap:wrap;font-size:10px}
 }
+
+
+/* Responsive app shell and portfolio footer */
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{min-width:320px}
+.app-shell{width:100%;min-height:100svh}
+.main-area{min-width:0;width:calc(100% - 244px)}
+.page-wrap{width:100%;max-width:1500px}
+.site-credit{
+  position:relative;
+  z-index:1;
+  width:100%;
+  min-height:58px;
+  margin:0;
+  padding:16px 22px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:7px 12px;
+  border-top:1px solid #292932;
+  background:#111117;
+  color:#92919d;
+  font:12px/1.5 Arial,Helvetica,sans-serif;
+  letter-spacing:0;
+}
+.site-credit a{display:inline-flex;color:#b8a4ff;font-weight:600;text-decoration:none}
+.site-credit a:hover{color:#ded3ff;text-decoration:underline}
+@media(max-width:1100px){
+  .main-area{width:calc(100% - 218px)}
+  .page-wrap{padding-left:22px;padding-right:22px}
+}
+@media(max-width:850px){
+  .main-area{width:100%}
+  .app-shell{min-height:100svh}
+  .topbar{width:100%}
+  .page-wrap{padding-left:20px;padding-right:20px}
+}
+@media(max-width:650px){
+  .page-wrap{padding:19px 13px 28px}
+  .page-heading h1{font-size:23px}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard-grid,.bottom-grid{grid-template-columns:minmax(0,1fr)}
+  .panel{min-width:0}
+  .volume-panel,.priority-panel{min-height:0}
+  .recent-panel,.activity-panel{padding:14px}
+  .table-wrap,.tickets-table-wrap{max-width:100%;overflow-x:auto}
+  .ticket-table{min-width:650px}
+  .customer-grid{grid-template-columns:minmax(0,1fr)}
+  .settings-layout{grid-template-columns:minmax(0,1fr)}
+  .site-credit{min-height:52px;padding:13px 12px;gap:5px 8px;font-size:11px}
+}
+@media(max-width:390px){
+  .topbar{padding:0 9px}
+  .breadcrumbs{gap:5px;font-size:9px}
+  .topbar-actions{gap:4px}
+  .page-wrap{padding-left:10px;padding-right:10px}
+  .kpi-card{padding:9px;min-width:0}
+  .kpi-main>strong{font-size:20px}
+  .heading-actions{flex-wrap:wrap}
+  .heading-actions .button{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar{transition:none}
+  *{scroll-behavior:auto!important}
+}
