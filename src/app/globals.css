@@ -823,3 +823,7 @@ body{min-width:320px}
 .demo-login-hint strong{color:#d8caff;margin-right:3px}
 .demo-login-hint b{color:#fff;font-weight:600}
 @media(max-width:620px){.landing-demo-access{margin:0 18px 58px;padding:22px;align-items:flex-start;flex-direction:column}.landing-demo-credentials{gap:14px}.demo-login-hint{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Keep long workspace names readable in the sidebar at every viewport width. */
+.workspace-copy{min-width:0;}
+.workspace-copy strong{min-width:0;font-size:clamp(10px,1vw,12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
