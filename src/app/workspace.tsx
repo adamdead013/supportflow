@@ -337,7 +337,7 @@ export default function Workspace({ initialUser }: { initialUser: User | null })
   if (!workspace) return <AuthShell><Onboarding user={authUser} onCreated={() => { setHydrated(false); setReloadKey(k => k + 1); }} /></AuthShell>;
   if (!workspace.profile.onboarding_completed) return <AuthShell><WorkspaceOnboarding fullName={settings.name} email={settings.email} organizationName={workspace.organizationName} canManage={workspace.role === "admin"} onComplete={completeWorkspaceOnboarding} /></AuthShell>;
 
-  return <DirectoryContext.Provider value={directory}><div className="app-shell">
+  return <DirectoryContext.Provider value={directory}><div className={`app-shell ${mobileNav ? "mobile-nav-open" : ""}`}>
     <aside id="workspace-navigation" className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
       <div className="brand"><span className="brand-mark"><LifeBuoy size={19} strokeWidth={2.3} /></span><span>support<span className="brand-light">flow</span></span><button className="icon-button sidebar-close" onClick={() => setMobileNav(false)}><X size={17} /></button></div>
       <button className="workspace"><span className="workspace-mark">{workspace.organizationName.slice(0,1).toUpperCase()}</span><span className="workspace-copy"><strong>{workspace.organizationName}</strong><small>{workspace.role === "admin" ? "Admin" : "Agent"}</small></span><ChevronDown size={15} /></button>
