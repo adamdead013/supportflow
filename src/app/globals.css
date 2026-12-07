@@ -896,16 +896,29 @@ body{min-width:320px}
 }
 
 
-/* Mobile customer drag: JS owns the gesture so the browser cannot scroll the page during a drag. */
+/* Mobile long-press drag: keep scrolling available until the hold is recognized. */
 @media (max-width: 850px) and (pointer: coarse) {
-  .customer-card { touch-action: none !important; -webkit-user-select: none; user-select: none; }
-  .customer-card.mobile-customer-touch-dragging {
-    transition: none !important;
+  .customer-card {
+    touch-action: none !important;
+    -webkit-user-select: none;
+    user-select: none;
     transform-origin: center center;
-    opacity: .96;
-    z-index: 30 !important;
+  }
+  .customer-card.mobile-customer-touch-dragging {
+    position: relative;
+    z-index: 80 !important;
+    opacity: .98;
     border-color: #b49aff !important;
-    box-shadow: 0 18px 42px #0009, 0 0 0 2px #a78bfa88;
+    box-shadow: 0 22px 48px #000b, 0 0 0 2px #a78bfa99;
     will-change: transform;
+    transition: transform 110ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  }
+  body.mobile-card-drag-active {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+  body.mobile-card-drag-active .main-area {
+    overscroll-behavior: none !important;
   }
 }
