@@ -833,3 +833,22 @@ body{min-width:320px}
 /* Keep long workspace names readable in the sidebar at every viewport width. */
 .workspace-copy{min-width:0;}
 .workspace-copy strong{min-width:0;font-size:clamp(10px,1vw,12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+
+/* Mobile customer-to-ticket drag target and team metric alignment */
+.team-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.team-summary-card{min-width:0;align-items:flex-start}
+.team-summary-card>strong{display:block;width:100%;min-height:1.1em;line-height:1.1;font-variant-numeric:tabular-nums;align-self:flex-start;transform:none;margin:0}
+.mobile-customer-drop-zone{display:none}
+@media(max-width:650px){
+  .team-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .team-summary-card{padding:13px 10px;gap:8px}
+  .team-summary-card>span{min-height:2.2em;line-height:1.35}
+  .team-summary-card>strong{font-size:25px;line-height:1.15}
+  .team-summary-card small{font-size:10px;line-height:1.5}
+  .customer-card{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .mobile-customer-drop-zone{display:flex;position:fixed;top:calc(env(safe-area-inset-top, 0px) + 10px);left:12px;right:12px;z-index:100;min-height:76px;padding:13px 16px;flex-direction:column;justify-content:center;gap:5px;border:1px dashed #a78bfa99;border-radius:14px;background:#30264beF;color:#f0eaff;box-shadow:0 12px 36px #0008;backdrop-filter:blur(14px);pointer-events:none;opacity:.84;transition:background .15s,border-color .15s,opacity .15s,transform .15s}
+  .mobile-customer-drop-zone strong{font-size:15px}
+  .mobile-customer-drop-zone span{font-size:11px;color:#c5badf}
+  .mobile-customer-drop-zone.is-active{background:#6246b9f2;border:2px solid #c4b4ff;opacity:1;transform:scale(1.015)}
+}
