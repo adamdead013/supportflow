@@ -563,6 +563,49 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
       className={`panel customer-card ${draggedCustomer === c.id ? "customer-card-dragging mobile-customer-touch-dragging" : ""} ${dropTarget === c.id ? "customer-card-drop-target" : ""}`}
       key={c.id}
       draggable={typeof window === "undefined" ? true : !window.matchMedia("(pointer: coarse)").matches}
+      onTouchStart={event => {
+        if ((event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+        const touch = event.touches[0];
+        if (!touch) return;
+        mobilePressStart.current = { x: touch.clientX, y: touch.clientY, customerId: c.id };
+        mobilePressTimer.current = window.setTimeout(() => {
+          if (mobilePressStart.current?.customerId !== c.id) return;
+          setDraggedCustomer(c.id);
+          setMobileCustomerDrag({ customerId: c.id, y: mobilePressStart.current.y });
+          if (navigator.vibrate) navigator.vibrate(25);
+        }, 350);
+      }}
+      onTouchMove={event => {
+        const start = mobilePressStart.current;
+        const touch = event.touches[0];
+        if (!start || start.customerId !== c.id || !touch) return;
+        if (mobileCustomerDrag?.customerId !== c.id) {
+          if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) {
+            if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
+            mobilePressTimer.current = null;
+            mobilePressStart.current = null;
+          }
+          return;
+        }
+        if (event.cancelable) event.preventDefault();
+        setMobileCustomerDrag({ customerId: c.id, y: touch.clientY });
+      }}
+      onTouchEnd={event => {
+        const touch = event.changedTouches[0];
+        if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
+        mobilePressTimer.current = null;
+        if (touch && mobilePressStart.current?.customerId === c.id && mobileCustomerDrag?.customerId === c.id && touch.clientY < 190) onCreateTicket(c.id);
+        mobilePressStart.current = null;
+        setMobileCustomerDrag(null);
+        setDraggedCustomer(null);
+      }}
+      onTouchCancel={() => {
+        if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
+        mobilePressTimer.current = null;
+        mobilePressStart.current = null;
+        setMobileCustomerDrag(null);
+        setDraggedCustomer(null);
+      }}
       onDragStart={event => {
         if ((event.target as HTMLElement).closest("button, a, input, select, textarea")) {
           event.preventDefault();
@@ -613,38 +656,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         setDropTarget(null);
         dropPosition.current = null;
       }}
-    ><div className="customer-card-top"><Avatar initials={c.initials} color={c.color} /><button type="button" className="customer-drag-handle" aria-label={`Перетащить клиента ${c.name} для создания тикета`} title="Удерживайте и перетащите вверх" onTouchStart={event => {
-        const touch = event.touches[0];
-        if (!touch) return;
-        event.stopPropagation();
-        mobilePressStart.current = { x: touch.clientX, y: touch.clientY, customerId: c.id };
-        mobilePressTimer.current = window.setTimeout(() => {
-          if (mobilePressStart.current?.customerId !== c.id) return;
-          setDraggedCustomer(c.id);
-          setMobileCustomerDrag({ customerId: c.id, y: mobilePressStart.current.y });
-        }, 250);
-      }} onTouchMove={event => {
-        const start = mobilePressStart.current;
-        const touch = event.touches[0];
-        if (!start || start.customerId !== c.id || !touch || mobileCustomerDrag?.customerId !== c.id) return;
-        if (event.cancelable) event.preventDefault();
-        event.stopPropagation();
-        setMobileCustomerDrag({ customerId: c.id, y: touch.clientY });
-      }} onTouchEnd={event => {
-        const touch = event.changedTouches[0];
-        if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
-        mobilePressTimer.current = null;
-        if (touch && mobilePressStart.current?.customerId === c.id && mobileCustomerDrag?.customerId === c.id && touch.clientY < 190) onCreateTicket(c.id);
-        mobilePressStart.current = null;
-        setMobileCustomerDrag(null);
-        setDraggedCustomer(null);
-      }} onTouchCancel={() => {
-        if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
-        mobilePressTimer.current = null;
-        mobilePressStart.current = null;
-        setMobileCustomerDrag(null);
-        setDraggedCustomer(null);
-      }}><span aria-hidden="true">⠿</span></button><div>{canManage && <><button className="icon-button" onClick={() => { setEditing(c); setFormOpen(true); }} aria-label="Изменить клиента" title="Редактировать"><Pencil size={15} /></button><button className="icon-button" onClick={() => { if (window.confirm("Delete customer? Customers with tickets cannot be deleted.")) onDelete(c.id); }} aria-label="Удалить клиента"><X size={15} /></button></>}<button className="icon-button" onClick={() => onSelect(c.id)} aria-label="Открыть тикеты клиента" title="Открыть тикеты"><Send size={16} /></button>
+    ><div className="customer-card-top"><Avatar initials={c.initials} color={c.color} /><div><div>{canManage && <><button className="icon-button" onClick={() => { setEditing(c); setFormOpen(true); }} aria-label="Изменить клиента" title="Редактировать"><Pencil size={15} /></button><button className="icon-button" onClick={() => { if (window.confirm("Delete customer? Customers with tickets cannot be deleted.")) onDelete(c.id); }} aria-label="Удалить клиента"><X size={15} /></button></>}<button className="icon-button" onClick={() => onSelect(c.id)} aria-label="Открыть тикеты клиента" title="Открыть тикеты"><Send size={16} /></button>
 </div></div><h3>{c.name}</h3><span className="customer-company">{c.company}</span><a href={`mailto:${c.email}`} className="customer-email">{c.email}</a><div className="customer-card-bottom"><span className="plan-pill">{displayLabel(c.plan)}</span><button onClick={() => onSelect(c.id)}>{count} {count === 1 ? "обращение" : count < 5 ? "обращения" : "обращений"} <ArrowUpRight size={13} /></button></div>{last && <button className="last-ticket" onClick={() => onSelect(c.id)}><span>Последнее обращение</span>{last.subject}</button>}</article>; })}</div>{listed.length === 0 && <div className="empty-state"><strong>Клиенты не найдены</strong></div>}{formOpen && <div className="modal-backdrop" onClick={() => { setFormOpen(false); setEditing(null); }}><form className="create-modal" onSubmit={save} onClick={event => event.stopPropagation()}><div className="modal-heading"><div><div className="eyebrow">КАРТОЧКА КЛИЕНТА</div><h2>{editing ? "Изменить клиента" : "Добавить клиента"}</h2></div><button type="button" className="icon-button" onClick={() => { setFormOpen(false); setEditing(null); }}><X size={18} /></button></div><label>Имя<input name="name" required defaultValue={editing?.name ?? ""} /></label><label>Электронная почта<input name="email" type="email" required defaultValue={editing?.email ?? ""} /></label><label>Компания<input name="company" defaultValue={editing?.company ?? ""} /></label><label>Тариф<select name="plan" defaultValue={editing?.plan ?? "Starter"}><option value="Starter">Стартовый</option><option value="Pro">Профессиональный</option><option value="Enterprise">Корпоративный</option></select></label><div className="modal-footer"><button type="button" className="button ghost" onClick={() => { setFormOpen(false); setEditing(null); }}>Отмена</button><button className="button primary">Сохранить клиента</button></div></form></div>}</>; }
 function TeamPage({ people, tickets, search, setSearch, canManage, onInvite, onRoleChange, onRemove, currentUserId }: { people: Person[]; tickets: Ticket[]; search: string; setSearch: (v: string) => void; canManage: boolean; onInvite: (email: string, role: "admin" | "agent") => Promise<void>; onRoleChange: (userId: string, role: "admin" | "agent") => void; onRemove: (userId: string) => void; currentUserId: string }) {
   const { team } = useContext(DirectoryContext); const [inviteOpen, setInviteOpen] = useState(false); const [inviteError, setInviteError] = useState(""); const [inviteBusy, setInviteBusy] = useState(false);
