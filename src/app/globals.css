@@ -880,3 +880,11 @@ body{min-width:320px}
 @media(max-width:650px){
   .customer-card.mobile-customer-touch-dragging{touch-action:none!important;-webkit-user-select:none;user-select:none;cursor:grabbing}
 }
+
+/* Mobile drag-to-create uses a dedicated grip so normal page scrolling remains available. */
+@media(max-width:850px){
+  .customer-card-top{display:flex;align-items:center;gap:10px}
+  .customer-drag-handle{display:grid;place-items:center;flex:0 0 36px;width:36px;height:42px;margin-left:2px;border:1px solid var(--line,#34313d);border-radius:9px;background:rgba(167,139,250,.10);color:#b9a1ff;font-size:25px;line-height:1;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+  .customer-drag-handle:active{background:rgba(167,139,250,.25);border-color:#a78bfa}
+}
+@media(min-width:851px){.customer-drag-handle{display:none}}
