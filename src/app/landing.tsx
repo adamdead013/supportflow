@@ -51,6 +51,11 @@ export default function Landing() {
 
     <section className="landing-workflow" id="workflow"><div className="workflow-copy"><div className="landing-eyebrow">ПРОСТОЙ РАБОЧИЙ ПРОЦЕСС</div><h2>От первого сообщения до <em>решения.</em></h2><p>Каждое обращение проходит понятный путь. Команда видит, кто отвечает, что уже сделано и какой следующий шаг.</p><Link href="/login?mode=signup" className="landing-text-link">Создать рабочее пространство <ArrowRight size={15}/></Link></div><div className="workflow-steps"><div><span>01</span><div><b>Примите обращение</b><p>Запрос попадает в общую очередь и не теряется между каналами.</p></div><Inbox size={18}/></div><div><span>02</span><div><b>Назначьте ответственного</b><p>Выберите исполнителя и приоритет, чтобы у задачи был владелец.</p></div><Users size={18}/></div><div><span>03</span><div><b>Доведите до результата</b><p>Обсудите детали, ответьте клиенту и обновите статус.</p></div><CheckCheck size={18}/></div></div></section>
 
+    <section className="landing-demo-access" aria-label="Доступ к демо-аккаунту">
+      <div><div className="landing-eyebrow">ПОПРОБУЙТЕ ДЕМО</div><h2>Посмотрите SupportFlow изнутри</h2><p>Войдите в демонстрационное рабочее пространство с примерами клиентов, команды и обращений.</p></div>
+      <div className="landing-demo-credentials"><span>Логин <b>user</b></span><span>Пароль <b>supportflow</b></span><Link href="/login">Открыть демо <ArrowRight size={15}/></Link></div>
+    </section>
+
     <section className="landing-cta"><div className="landing-cta-icon"><Sparkles size={20}/></div><div><div className="landing-eyebrow">ВАША КОМАНДА ГОТОВА К ПОРЯДКУ?</div><h2>Сделайте поддержку частью хорошего впечатления.</h2><p>Начните с рабочего пространства, которое растёт вместе с вашей командой.</p></div><Link href="/login?mode=signup">Начать работу <ArrowRight size={16}/></Link></section>
   </main>;
 }
