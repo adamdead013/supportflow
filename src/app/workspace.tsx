@@ -560,39 +560,47 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
       return base;
     });
   } const save = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const values = new FormData(event.currentTarget); const input = { name: String(values.get("name") || "").trim(), email: String(values.get("email") || "").trim(), company: String(values.get("company") || "").trim(), plan: String(values.get("plan") || "Starter") }; if (editing) onUpdate(editing.id, input); else onCreate(input); setEditing(null); setFormOpen(false); }; return <><PageHeading eyebrow="КЛИЕНТЫ И ОБРАЩЕНИЯ" title="Клиенты" description="Знакомьтесь с людьми, которые стоят за каждым обращением." actions={<><button className="button subtle" onClick={() => { const input = document.getElementById("customer-search"); input?.focus(); }}><Search size={15} /> Найти клиента</button>{canManage && <button className="button primary" onClick={() => setFormOpen(true)}><Plus size={15} /> Добавить клиента</button>}</>} /><div className="customer-toolbar"><div className="table-search customer-search"><Search size={15} /><input id="customer-search" placeholder="Поиск клиентов…" value={search} onChange={e => setSearch(e.target.value)} /></div><span className="results-label">{listed.length} {listed.length === 1 ? "клиент" : listed.length < 5 ? "клиента" : "клиентов"}</span></div><div className="customer-grid">{orderedListed.map(c => { const count = tickets.filter(t => t.customer === c.id).length; const last = tickets.find(t => t.customer === c.id); return <article
-      className={`panel customer-card ${draggedCustomer === c.id ? "customer-card-dragging" : ""} ${dropTarget === c.id ? "customer-card-drop-target" : ""}`}
+      className={`panel customer-card ${draggedCustomer === c.id ? "customer-card-dragging mobile-customer-touch-dragging" : ""} ${dropTarget === c.id ? "customer-card-drop-target" : ""}`}
       key={c.id}
       draggable
-      onPointerDown={event => {
-        if (event.pointerType !== "touch" || (event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
-        mobilePressStart.current = { x: event.clientX, y: event.clientY, customerId: c.id };
-        event.currentTarget.setPointerCapture?.(event.pointerId);
+      onTouchStart={event => {
+        if ((event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+        const touch = event.touches[0];
+        if (!touch) return;
+        mobilePressStart.current = { x: touch.clientX, y: touch.clientY, customerId: c.id };
         mobilePressTimer.current = window.setTimeout(() => {
+          const origin = mobilePressStart.current;
+          if (!origin || origin.customerId !== c.id) return;
           setDraggedCustomer(c.id);
-          setMobileCustomerDrag({ customerId: c.id, y: mobilePressStart.current?.y ?? event.clientY });
-        }, 420);
+          setMobileCustomerDrag({ customerId: c.id, y: origin.y });
+        }, 450);
       }}
-      onPointerMove={event => {
+      onTouchMove={event => {
         const start = mobilePressStart.current;
-        if (!start) return;
-        if (!mobileCustomerDrag && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) {
-          if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
-          mobilePressTimer.current = null;
-          mobilePressStart.current = null;
+        if (!start || start.customerId !== c.id) return;
+        const touch = event.touches[0];
+        if (!touch) return;
+        if (mobileCustomerDrag?.customerId !== c.id) {
+          if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 12) {
+            if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
+            mobilePressTimer.current = null;
+            mobilePressStart.current = null;
+          }
           return;
         }
-        if (mobileCustomerDrag?.customerId === c.id) setMobileCustomerDrag({ customerId: c.id, y: event.clientY });
+        if (event.cancelable) event.preventDefault();
+        setMobileCustomerDrag({ customerId: c.id, y: touch.clientY });
       }}
-      onPointerUp={event => {
+      onTouchEnd={event => {
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
-        const start = mobilePressStart.current;
-        if (start && mobileCustomerDrag?.customerId === c.id && event.clientY < 190) onCreateTicket(c.id);
+        const touch = event.changedTouches[0];
+        if (touch && mobilePressStart.current?.customerId === c.id && mobileCustomerDrag?.customerId === c.id && touch.clientY < 190) onCreateTicket(c.id);
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
         setDraggedCustomer(null);
       }}
-      onPointerCancel={() => {
+      onTouchCancel={() => {
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
         mobilePressStart.current = null;
