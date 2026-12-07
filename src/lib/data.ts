@@ -62,26 +62,13 @@ export const data = {
     return unwrap(await client.from("customers").update(input).eq("id", id).select().single());
   },
   async deleteCustomer(client: Client, organizationId: string, id: string) {
-    const tickets = await client
-      .from("tickets")
-      .select("id")
-      .eq("organization_id", organizationId)
-      .eq("customer_id", id)
-      .limit(1);
-
-    if (tickets.error) throw new Error(tickets.error.message);
-
-    if (tickets.data.length > 0) {
-      throw new Error("Нельзя удалить клиента: с ним связаны обращения. Сначала перенесите или удалите эти обращения.");
-    }
-
     const result = await client
       .from("customers")
       .delete()
       .eq("organization_id", organizationId)
       .eq("id", id)
       .select("id")
-      .single();
+      .maybeSingle();
 
     if (result.error) {
       if (result.error.code === "23503") {
@@ -93,7 +80,9 @@ export const data = {
     if (!result.data) {
       throw new Error("Клиент не найден или не удалось его удалить.");
     }
-  },
+
+    return result.data;
+  }
   async createTicket(client: Client, organizationId: string, userId: string, input: { subject: string; customer_id: string; assignee_id?: string | null; priority: Database["public"]["Enums"]["ticket_priority"]; category: string; description?: string; internal?: boolean }) {
     const ticketId = unwrap(await client.rpc("create_ticket", { org_id: organizationId, customer: input.customer_id, ticket_subject: input.subject.trim(), ticket_priority: input.priority, ticket_category: input.category, assigned_to: input.assignee_id ?? null, first_message: input.description?.trim() || null, first_message_internal: input.internal ?? false }));
     const result = await client.from("tickets").select("*").eq("id", ticketId).single();
