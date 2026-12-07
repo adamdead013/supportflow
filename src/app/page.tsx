@@ -16,7 +16,10 @@ async function AuthenticatedWorkspace({ searchParams }: { searchParams: Promise<
   if (!url || !key) return <Workspace initialUser={null} />;
   const token = (await cookies()).get("sf_access_token")?.value;
   if (!token) {
-    const { invite } = await searchParams;\n    if (invite) redirect(`/login?invite=${encodeURIComponent(invite)}`);\n    return <Landing />;\n  }
+    const { invite } = await searchParams;
+    if (invite) redirect(`/login?invite=${encodeURIComponent(invite)}`);
+    return <Landing />;
+  }
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: { user }, error } = await supabase.auth.getUser(decodeURIComponent(token));
   if (error || !user) redirect("/login?next=%2F");
