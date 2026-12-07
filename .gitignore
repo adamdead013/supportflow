@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local backup files
+*.backup-*
+*.bak
+*.backup
+*.backup-before-*
+
+# Supabase local state
+supabase/.temp/
