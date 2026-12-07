@@ -18,7 +18,7 @@ begin
   ('00000000-0000-0000-0000-000000000000',demo_user,'authenticated','authenticated',
    'user@demo.supportflow.local',extensions.crypt('supportflow',extensions.gen_salt('bf')),now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
-   '{"full_name":"Alex Morgan","organization_name":"SupportFlow Demo"}'::jsonb,now(),now(),'','','',''),
+   '{"full_name":"Alex Morgan","organization_name":"SupportFlow"}'::jsonb,now(),now(),'','','',''),
   ('00000000-0000-0000-0000-000000000000',agent_one,'authenticated','authenticated',
    'olivia@demo.supportflow.local',extensions.crypt(extensions.gen_random_uuid()::text,extensions.gen_salt('bf')),now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
@@ -45,13 +45,13 @@ begin
 
   -- Attach the three presentation teammates to the demo organization.
   insert into public.organization_members(organization_id,user_id,role)
-  select id, agent_one, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow Demo'
+  select id, agent_one, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow'
   on conflict do nothing;
   insert into public.organization_members(organization_id,user_id,role)
-  select id, agent_two, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow Demo'
+  select id, agent_two, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow'
   on conflict do nothing;
   insert into public.organization_members(organization_id,user_id,role)
-  select id, agent_three, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow Demo'
+  select id, agent_three, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow'
   on conflict do nothing;
 
   insert into public.customers(organization_id,name,email,company,plan)
@@ -65,7 +65,7 @@ begin
     ('Amelia Garcia','amelia@example.test','Fieldwork','Pro'),
     ('Ethan Davis','ethan@example.test','Monarch Apps','Starter')
   ) as v(name,email,company,plan)
-  where o.created_by=demo_user and o.name='SupportFlow Demo'
+  where o.created_by=demo_user and o.name='SupportFlow'
   on conflict (organization_id,email) do update set name=excluded.name,company=excluded.company,plan=excluded.plan;
 
   insert into public.tickets(organization_id,customer_id,assignee_id,subject,status,priority,category,created_by)
@@ -81,7 +81,7 @@ begin
     ('sophie@example.test',agent_one,'Можно ли изменить адрес уведомлений?','open','normal','Уведомления')
   ) as v(email,assignee,subject,status,priority,category) on true
   join public.customers c on c.organization_id=o.id and c.email=v.email
-  where o.created_by=demo_user and o.name='SupportFlow Demo'
+  where o.created_by=demo_user and o.name='SupportFlow'
     and not exists (
       select 1 from public.tickets t
       where t.organization_id=o.id and t.subject=v.subject
@@ -91,6 +91,6 @@ begin
   select t.organization_id,t.id,demo_user,'Здравствуйте! Спасибо за обращение. Уже разбираемся и скоро вернёмся с ответом.',false
   from public.tickets t
   join public.organizations o on o.id=t.organization_id
-  where o.created_by=demo_user and o.name='SupportFlow Demo'
+  where o.created_by=demo_user and o.name='SupportFlow'
     and not exists(select 1 from public.ticket_messages m where m.ticket_id=t.id);
 end $$;
