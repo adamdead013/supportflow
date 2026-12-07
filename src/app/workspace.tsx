@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowDown, ArrowUpRight, Bell, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, Inbox, LayoutDashboard, LifeBuoy, MoreHorizontal, Plus, Search, Send, Settings, SlidersHorizontal, Sparkles, Tag, Users, X, Pencil, MessageSquare, UserRound, CalendarDays } from "lucide-react";
+import { Activity, ArrowDown, ArrowUpRight, Bell, Menu, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, Inbox, LayoutDashboard, LifeBuoy, MoreHorizontal, Plus, Search, Send, Settings, SlidersHorizontal, Sparkles, Tag, Users, X, Pencil, MessageSquare, UserRound, CalendarDays } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { getSupabase, writeSessionCookie } from "@/lib/supabase";
 import type { User } from "@supabase/supabase-js";
@@ -337,7 +337,7 @@ export default function Workspace({ initialUser }: { initialUser: User | null })
   if (!workspace.profile.onboarding_completed) return <AuthShell><WorkspaceOnboarding fullName={settings.name} email={settings.email} organizationName={workspace.organizationName} canManage={workspace.role === "admin"} onComplete={completeWorkspaceOnboarding} /></AuthShell>;
 
   return <DirectoryContext.Provider value={directory}><div className="app-shell">
-    <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+    <aside id="workspace-navigation" className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
       <div className="brand"><span className="brand-mark"><LifeBuoy size={19} strokeWidth={2.3} /></span><span>support<span className="brand-light">flow</span></span><button className="icon-button sidebar-close" onClick={() => setMobileNav(false)}><X size={17} /></button></div>
       <button className="workspace"><span className="workspace-mark">{workspace.organizationName.slice(0,1).toUpperCase()}</span><span className="workspace-copy"><strong>{workspace.organizationName}</strong><small>{workspace.role === "admin" ? "Admin" : "Agent"}</small></span><ChevronDown size={15} /></button>
       <div className="nav-section"><div className="section-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>{nav.map(item => { const Icon = item.icon; return <button
@@ -368,6 +368,12 @@ export default function Workspace({ initialUser }: { initialUser: User | null })
     </aside>
     {mobileNav && <button className="scrim" aria-label="Закрыть меню" onClick={() => setMobileNav(false)} />}
     <main className="main-area">
+      <header className="topbar mobile-appbar">
+        <div className="topbar-left">
+          <button className="icon-button mobile-menu" type="button" aria-label="Открыть меню навигации" aria-controls="workspace-navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>
+          <div className="breadcrumbs"><strong>{nav.find(item => item.name === page)?.label ?? (current ? "Обращение" : "Настройки")}</strong></div>
+        </div>
+      </header>
       {dbError && <div className="toast error-toast" role="alert">Ошибка базы данных: {dbError}<button onClick={() => { setDbError(""); setReloadKey(k => k + 1); }}>Повторить</button></div>}
       <div className="page-wrap">
         {current ? <TicketDetails ticket={current} onBack={() => setSelected(null)} onUpdate={updateTicket} onDelete={() => { const supabase = getSupabase(); if (supabase) void perform(() => data.deleteTicket(supabase, current.id), "Ticket deleted", () => setSelected(null)); }} onShowCustomer={() => { setCustomerSearch(customers.find(c => c.id === current.customer)?.name ?? ""); setPage("Customers"); setSelected(null); }} reply={reply} setReply={setReply} internal={internal} setInternal={setInternal} sendReply={sendReply} notify={notify} /> : page === "Overview" ? <Dashboard tickets={tickets} asOf={asOf} openCount={openCount} onPage={setPage} onSelect={setSelected} onCreateTicket={() => setModal(true)} onCreateCustomer={() => setCustomerModal(true)} userName={settings.name || authUser.email || "there"} /> : page === "Tickets" ? <TicketsPage tickets={filteredTickets} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} priorityFilter={priorityFilter} setPriorityFilter={setPriorityFilter} assigneeFilter={assigneeFilter} setAssigneeFilter={setAssigneeFilter} sort={sort} setSort={setSort} onCreate={() => setModal(true)} onSelect={setSelected} onUpdate={updateTicket} onExport={downloadCsv} onImport={importCsv} /> : page === "Customers" ? <CustomersPage workspaceId={workspace.organizationId} customers={customerTickets} tickets={tickets} search={customerSearch} setSearch={setCustomerSearch} onSelect={id => { setPage("Tickets"); setSearch(id); }} onCreate={createCustomer} onUpdate={updateCustomer} onDelete={deleteCustomer} canManage={true} /> : page === "Team" ? <TeamPage people={filteredTeam} tickets={tickets} search={teamSearch} setSearch={setTeamSearch} canManage={workspace.role === "admin"} onInvite={inviteMember} onRoleChange={changeRole} onRemove={removeMember} currentUserId={authUser.id} /> : page === "Analytics" ? <AnalyticsPage tickets={tickets} asOf={asOf} /> : <SettingsPage settings={settings} setSettings={setSettings} onSaveProfile={saveProfile} organizationName={workspace.organizationName} organizationSettings={workspace.organizationSettings as { default_priority?: string; timezone?: string }} onSaveOrganization={saveOrganization} canManage={workspace.role === "admin"} role={workspace.role} />}
