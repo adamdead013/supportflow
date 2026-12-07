@@ -456,7 +456,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
   const cardRefs = useRef(new Map<string, HTMLElement>());
   const flipRects = useRef(new Map<string, DOMRect>());
   const mobilePressTimer = useRef<number | null>(null);
-  const mobilePressStart = useRef<{ x: number; y: number; customerId: string } | null>(null);
+  const mobilePressStart = useRef<{ x: number; y: number; lastY: number; customerId: string } | null>(null);
 
   useLayoutEffect(() => {
     if (!flipRects.current.size) return;
@@ -566,35 +566,38 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
       onPointerDown={event => {
         if (event.pointerType !== "touch" || (event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
         const card = event.currentTarget;
-        mobilePressStart.current = { x: event.clientX, y: event.clientY, customerId: c.id };
+        mobilePressStart.current = { x: event.clientX, y: event.clientY, lastY: event.clientY, customerId: c.id };
         card.setPointerCapture(event.pointerId);
         mobilePressTimer.current = window.setTimeout(() => {
           const origin = mobilePressStart.current;
           if (!origin || origin.customerId !== c.id) return;
           setDraggedCustomer(c.id);
-          setMobileCustomerDrag({ customerId: c.id, y: origin.y });
+          setMobileCustomerDrag({ customerId: c.id, y: event.clientY });
+          document.body.classList.add("mobile-card-drag-active");
           card.classList.add("mobile-customer-touch-dragging");
+          card.style.transform = "translate3d(0, -10px, 0) scale(.96)";
           if (navigator.vibrate) navigator.vibrate(18);
-        }, 320);
+        }, 360);
       }}
       onPointerMove={event => {
         if (event.pointerType !== "touch") return;
         const origin = mobilePressStart.current;
         if (!origin || origin.customerId !== c.id) return;
         if (draggedCustomer !== c.id) {
-          const dy = event.clientY - origin.y;
           const dx = event.clientX - origin.x;
-          if (Math.hypot(dx, dy) > 7) {
+          const dy = event.clientY - origin.y;
+          if (Math.hypot(dx, dy) > 9) {
             if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
             mobilePressTimer.current = null;
-            window.scrollBy(0, -dy);
-            mobilePressStart.current = { x: event.clientX, y: event.clientY, customerId: c.id };
+            // Before the long-press threshold, preserve page scrolling manually.
+            window.scrollBy(0, origin.lastY - event.clientY);
+            mobilePressStart.current = { ...origin, x: event.clientX, y: event.clientY, lastY: event.clientY };
           }
           return;
         }
         if (event.cancelable) event.preventDefault();
-        event.currentTarget.style.transform = `translate3d(0, ${event.clientY - origin.y}px, 0)`;
-        event.currentTarget.style.zIndex = "30";
+        const offset = event.clientY - origin.y - 10;
+        event.currentTarget.style.transform = `translate3d(0, ${offset}px, 0) scale(.96)`;
         document.querySelector(".mobile-customer-drop-zone")?.classList.toggle("is-active", event.clientY < 190);
       }}
       onPointerUp={event => {
@@ -606,6 +609,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         event.currentTarget.style.transform = "";
         event.currentTarget.style.zIndex = "";
         event.currentTarget.classList.remove("mobile-customer-touch-dragging");
+        document.body.classList.remove("mobile-card-drag-active");
         document.querySelector(".mobile-customer-drop-zone")?.classList.remove("is-active");
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
@@ -618,6 +622,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         event.currentTarget.style.transform = "";
         event.currentTarget.style.zIndex = "";
         event.currentTarget.classList.remove("mobile-customer-touch-dragging");
+        document.body.classList.remove("mobile-card-drag-active");
         document.querySelector(".mobile-customer-drop-zone")?.classList.remove("is-active");
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
