@@ -457,6 +457,8 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
   const flipRects = useRef(new Map<string, DOMRect>());
   const mobilePressTimer = useRef<number | null>(null);
   const mobilePressStart = useRef<{ x: number; y: number; lastY: number; customerId: string } | null>(null);
+  const mobileDragGhost = useRef<HTMLElement | null>(null);
+  const mobileDropSlot = useRef<{ id: string; after: boolean } | null>(null);
 
   useLayoutEffect(() => {
     if (!flipRects.current.size) return;
@@ -562,6 +564,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
   } const save = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const values = new FormData(event.currentTarget); const input = { name: String(values.get("name") || "").trim(), email: String(values.get("email") || "").trim(), company: String(values.get("company") || "").trim(), plan: String(values.get("plan") || "Starter") }; if (editing) onUpdate(editing.id, input); else onCreate(input); setEditing(null); setFormOpen(false); }; return <><PageHeading eyebrow="КЛИЕНТЫ И ОБРАЩЕНИЯ" title="Клиенты" description="Знакомьтесь с людьми, которые стоят за каждым обращением." actions={<><button className="button subtle" onClick={() => { const input = document.getElementById("customer-search"); input?.focus(); }}><Search size={15} /> Найти клиента</button>{canManage && <button className="button primary" onClick={() => setFormOpen(true)}><Plus size={15} /> Добавить клиента</button>}</>} /><div className="customer-toolbar"><div className="table-search customer-search"><Search size={15} /><input id="customer-search" placeholder="Поиск клиентов…" value={search} onChange={e => setSearch(e.target.value)} /></div><span className="results-label">{listed.length} {listed.length === 1 ? "клиент" : listed.length < 5 ? "клиента" : "клиентов"}</span></div><div className="customer-grid">{orderedListed.map(c => { const count = tickets.filter(t => t.customer === c.id).length; const last = tickets.find(t => t.customer === c.id); return <article
       className={`panel customer-card ${draggedCustomer === c.id ? "customer-card-dragging mobile-customer-touch-dragging" : ""} ${dropTarget === c.id ? "customer-card-drop-target" : ""}`}
       key={c.id}
+      data-customer-id={c.id}
       draggable={typeof window === "undefined" ? true : !window.matchMedia("(pointer: coarse)").matches}
       onPointerDown={event => {
         if (event.pointerType !== "touch" || (event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
@@ -571,11 +574,15 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         mobilePressTimer.current = window.setTimeout(() => {
           const origin = mobilePressStart.current;
           if (!origin || origin.customerId !== c.id) return;
-          setDraggedCustomer(c.id);
-          setMobileCustomerDrag({ customerId: c.id, y: event.clientY });
+          const rect = card.getBoundingClientRect();
+          const ghost = card.cloneNode(true) as HTMLElement;
+          ghost.classList.add("mobile-customer-drag-ghost");
+          Object.assign(ghost.style, { position:"fixed", left:`${rect.left}px`, top:`${rect.top}px`, width:`${rect.width}px`, height:`${rect.height}px`, margin:"0", pointerEvents:"none", zIndex:"99999", transform:"scale(.42)", transformOrigin:"top left" });
+          document.body.appendChild(ghost);
+          mobileDragGhost.current = ghost;
+          card.classList.add("mobile-customer-drag-placeholder");
           document.body.classList.add("mobile-card-drag-active");
-          card.classList.add("mobile-customer-touch-dragging");
-          card.style.transform = "translate3d(0, -10px, 0) scale(.96)";
+          setDraggedCustomer(c.id);
           if (navigator.vibrate) navigator.vibrate(18);
         }, 360);
       }}
@@ -583,34 +590,49 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         if (event.pointerType !== "touch") return;
         const origin = mobilePressStart.current;
         if (!origin || origin.customerId !== c.id) return;
-        if (draggedCustomer !== c.id) {
+        if (!mobileDragGhost.current) {
           const dx = event.clientX - origin.x;
           const dy = event.clientY - origin.y;
           if (Math.hypot(dx, dy) > 9) {
             if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
             mobilePressTimer.current = null;
-            // Before the long-press threshold, preserve page scrolling manually.
             window.scrollBy(0, origin.lastY - event.clientY);
-            mobilePressStart.current = { ...origin, x: event.clientX, y: event.clientY, lastY: event.clientY };
+            mobilePressStart.current = { ...origin, x:event.clientX, y:event.clientY, lastY:event.clientY };
           }
           return;
         }
         if (event.cancelable) event.preventDefault();
-        const offset = event.clientY - origin.y - 10;
-        event.currentTarget.style.transform = `translate3d(0, ${offset}px, 0) scale(.96)`;
-        document.querySelector(".mobile-customer-drop-zone")?.classList.toggle("is-active", event.clientY < 190);
+        const ghost = mobileDragGhost.current;
+        ghost.style.left = `${event.clientX - 38}px`;
+        ghost.style.top = `${event.clientY - 34}px`;
+        const cards = [...document.querySelectorAll<HTMLElement>(".customer-grid .customer-card:not(.mobile-customer-drag-placeholder)")];
+        let best: { el: HTMLElement; id: string; after: boolean; distance: number } | null = null;
+        for (const el of cards) {
+          const r = el.getBoundingClientRect();
+          const horizontal = event.clientX >= r.left && event.clientX <= r.right;
+          const vertical = event.clientY >= r.top && event.clientY <= r.bottom;
+          const centerX = r.left + r.width/2, centerY = r.top + r.height/2;
+          const after = Math.abs(event.clientX-centerX) > Math.abs(event.clientY-centerY) ? event.clientX > centerX : event.clientY > centerY;
+          const distance = Math.hypot(event.clientX-centerX,event.clientY-centerY) + (horizontal && vertical ? 0 : 80);
+          if (!best || distance < best.distance) best = { el,id:el.dataset.customerId || "",after,distance };
+        }
+        document.querySelectorAll(".customer-card").forEach(el => el.classList.remove("mobile-insert-before","mobile-insert-after"));
+        if (best?.id) {
+          best.el.classList.add(best.after ? "mobile-insert-after" : "mobile-insert-before");
+          mobileDropSlot.current = { id:best.id, after:best.after };
+        } else mobileDropSlot.current = null;
       }}
       onPointerUp={event => {
         if (event.pointerType !== "touch") return;
-        const origin = mobilePressStart.current;
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
-        if (origin?.customerId === c.id && draggedCustomer === c.id && event.clientY < 190) onCreateTicket(c.id);
-        event.currentTarget.style.transform = "";
-        event.currentTarget.style.zIndex = "";
-        event.currentTarget.classList.remove("mobile-customer-touch-dragging");
+        if (mobileDragGhost.current && mobileDropSlot.current) moveCustomer(c.id,mobileDropSlot.current.id,mobileDropSlot.current.after);
+        if (mobileDragGhost.current && event.clientY < 190) onCreateTicket(c.id);
+        mobileDragGhost.current?.remove();
+        mobileDragGhost.current = null;
+        document.querySelectorAll(".customer-card").forEach(el => el.classList.remove("mobile-insert-before","mobile-insert-after","mobile-customer-drag-placeholder"));
         document.body.classList.remove("mobile-card-drag-active");
-        document.querySelector(".mobile-customer-drop-zone")?.classList.remove("is-active");
+        mobileDropSlot.current = null;
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
         setDraggedCustomer(null);
@@ -619,11 +641,11 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         if (event.pointerType !== "touch") return;
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
-        event.currentTarget.style.transform = "";
-        event.currentTarget.style.zIndex = "";
-        event.currentTarget.classList.remove("mobile-customer-touch-dragging");
+        mobileDragGhost.current?.remove();
+        mobileDragGhost.current = null;
+        document.querySelectorAll(".customer-card").forEach(el => el.classList.remove("mobile-insert-before","mobile-insert-after","mobile-customer-drag-placeholder"));
         document.body.classList.remove("mobile-card-drag-active");
-        document.querySelector(".mobile-customer-drop-zone")?.classList.remove("is-active");
+        mobileDropSlot.current = null;
         mobilePressStart.current = null;
         setMobileCustomerDrag(null);
         setDraggedCustomer(null);
