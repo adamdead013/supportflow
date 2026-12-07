@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, Check, CheckCheck, ChevronRight, Clock3, Inbox, MessageSquare, ShieldCheck, Sparkles, Users, Zap } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Check, CheckCheck, ChevronRight, Clock3, Inbox, LifeBuoy, MessageSquare, ShieldCheck, Sparkles, Users, Zap } from "lucide-react";
 
 const features = [
   { icon: Inbox, title: "Все обращения — в одном месте", text: "Собирайте запросы клиентов в понятную очередь. Статусы и приоритеты помогают сразу увидеть, что требует внимания." },
