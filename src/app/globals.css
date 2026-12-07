@@ -661,3 +661,31 @@ button :is(span, small) {
   justify-content: center;
   text-align: center;
 }
+
+/* Unified minimal status and priority badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent !important;
+  font-size: 10px !important;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.badge > i {
+  display: none !important;
+}
+.badge.urgent { color: #ef8d9e; }
+.badge.high { color: #f1b36d; }
+.badge.normal { color: #aaa9b5; }
+.badge.low { color: #72c9a1; }
+.badge.open { color: #b9a3ff; }
+.badge.in-progress { color: #71c9e7; }
+.badge.waiting { color: #efbc74; }
+.badge.resolved { color: #70cea1; }
