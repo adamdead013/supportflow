@@ -135,7 +135,14 @@ export default function Workspace({ initialUser }: { initialUser: User | null })
         }));
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "ticket_messages", filter: `organization_id=eq.${workspace.organizationId}` }, () => setReloadKey(value => value + 1))
-      .on("postgres_changes", { event: "*", schema: "public", table: "customers", filter: `organization_id=eq.${workspace.organizationId}` }, () => setReloadKey(value => value + 1))
+      .on("postgres_changes", { event: "*", schema: "public", table: "customers", filter: `organization_id=eq.${workspace.organizationId}` }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const deleted = payload.old as { id?: string };
+          if (deleted.id) setDirectory(current => ({ ...current, customers: current.customers.filter(customer => customer.id !== deleted.id) }));
+          return;
+        }
+        setReloadKey(value => value + 1);
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "organization_members", filter: `organization_id=eq.${workspace.organizationId}` }, () => setReloadKey(value => value + 1))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, () => setReloadKey(value => value + 1))
       .subscribe();
@@ -298,14 +305,17 @@ export default function Workspace({ initialUser }: { initialUser: User | null })
     }
   }
   function updateCustomer(id: string, input: { name?: string; email?: string; company?: string; plan?: string }) { const supabase = getSupabase(); if (!supabase) return; void perform(() => data.updateCustomer(supabase, id, input), "Данные клиента обновлены"); }
-  function deleteCustomer(id: string) {
+  async function deleteCustomer(id: string) {
     const supabase = getSupabase();
     if (!supabase || !workspace) return;
-
-    void perform(
-      () => data.deleteCustomer(supabase, workspace.organizationId, id),
-      "Клиент удалён"
-    );
+    try {
+      await data.deleteCustomer(supabase, workspace.organizationId, id);
+      setDirectory(current => ({ ...current, customers: current.customers.filter(customer => customer.id !== id) }));
+      notify("Клиент удалён");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Не удалось удалить клиента.";
+      notify(message);
+    }
   }
   async function inviteMember(email: string, role: "admin" | "agent") { const supabase = getSupabase(); if (!supabase || !workspace) throw new Error("Рабочее пространство недоступно"); const { error } = await supabase.functions.invoke("invite-member", { body: { organizationId: workspace.organizationId, email, role } }); if (error) throw new Error(error.message); setReloadKey(k => k + 1); notify(`Invitation sent to ${email}`); }
   async function completeWorkspaceOnboarding(fullName: string, organizationName: string) { const supabase = getSupabase(); if (!supabase || !workspace || !authUser) throw new Error("Рабочее пространство недоступно"); await data.updateProfile(supabase, authUser.id, fullName); if (workspace.role === "admin") await data.updateOrganization(supabase, workspace.organizationId, organizationName, workspace.organizationSettings); await data.finishOnboarding(supabase); setReloadKey(k => k + 1); }
