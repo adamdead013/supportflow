@@ -608,6 +608,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
           document.body.appendChild(ghost);
           mobileDragGhost.current = ghost;
           mobilePointerY.current = origin.y;
+          setMobileCustomerDrag({ customerId: c.id, y: origin.y });
           startMobileAutoScroll();
           card.classList.add("mobile-customer-drag-placeholder");
           document.body.classList.add("mobile-card-drag-active");
@@ -620,6 +621,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         const origin = mobilePressStart.current;
         if (!origin || origin.customerId !== c.id) return;
         mobilePointerY.current = event.clientY;
+        if (mobileDragGhost.current) setMobileCustomerDrag({ customerId: c.id, y: event.clientY });
         if (!mobileDragGhost.current) {
           const dx = event.clientX - origin.x;
           const dy = event.clientY - origin.y;
