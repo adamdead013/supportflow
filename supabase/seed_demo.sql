@@ -41,6 +41,8 @@ begin
    (agent_three::text,agent_three,jsonb_build_object('sub',agent_three::text,'email','mia@demo.supportflow.local'),'email',now(),now(),now())
   on conflict do nothing;
 
+  update public.profiles set onboarding_completed=true where id in (demo_user,agent_one,agent_two,agent_three);
+
   -- Attach the three presentation teammates to the demo organization.
   insert into public.organization_members(organization_id,user_id,role)
   select id, agent_one, 'agent' from public.organizations where created_by=demo_user and name='SupportFlow Demo'
