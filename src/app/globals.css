@@ -876,3 +876,7 @@ body{min-width:320px}
   .team-summary-card>span{height:2.7em;min-height:2.7em;line-height:1.35}
   .team-summary-card>strong{height:1.2em;min-height:1.2em;line-height:1.2;font-size:25px}
 }
+
+@media(max-width:650px){
+  .customer-card.mobile-customer-touch-dragging{touch-action:none!important;-webkit-user-select:none;user-select:none;cursor:grabbing}
+}
