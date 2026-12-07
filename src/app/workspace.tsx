@@ -459,6 +459,33 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
   const mobilePressStart = useRef<{ x: number; y: number; lastY: number; customerId: string } | null>(null);
   const mobileDragGhost = useRef<HTMLElement | null>(null);
   const mobileDropSlot = useRef<{ id: string; after: boolean } | null>(null);
+  const mobilePointerY = useRef(0);
+  const mobileAutoScrollFrame = useRef<number | null>(null);
+
+  function stopMobileAutoScroll() {
+    if (mobileAutoScrollFrame.current !== null) {
+      window.cancelAnimationFrame(mobileAutoScrollFrame.current);
+      mobileAutoScrollFrame.current = null;
+    }
+  }
+
+  function startMobileAutoScroll() {
+    stopMobileAutoScroll();
+    const tick = () => {
+      if (!mobileDragGhost.current) {
+        mobileAutoScrollFrame.current = null;
+        return;
+      }
+      const edge = 88;
+      const y = mobilePointerY.current;
+      let speed = 0;
+      if (y < edge) speed = -Math.max(2, Math.ceil((edge - y) * 0.2));
+      else if (y > window.innerHeight - edge) speed = Math.max(2, Math.ceil((y - (window.innerHeight - edge)) * 0.2));
+      if (speed) window.scrollBy(0, speed);
+      mobileAutoScrollFrame.current = window.requestAnimationFrame(tick);
+    };
+    mobileAutoScrollFrame.current = window.requestAnimationFrame(tick);
+  }
 
   useLayoutEffect(() => {
     if (!flipRects.current.size) return;
@@ -580,6 +607,8 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
           Object.assign(ghost.style, { position:"fixed", left:`${rect.left}px`, top:`${rect.top}px`, width:`${rect.width}px`, height:`${rect.height}px`, margin:"0", pointerEvents:"none", zIndex:"99999", transform:"scale(.42)", transformOrigin:"top left" });
           document.body.appendChild(ghost);
           mobileDragGhost.current = ghost;
+          mobilePointerY.current = origin.y;
+          startMobileAutoScroll();
           card.classList.add("mobile-customer-drag-placeholder");
           document.body.classList.add("mobile-card-drag-active");
           setDraggedCustomer(c.id);
@@ -590,6 +619,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         if (event.pointerType !== "touch") return;
         const origin = mobilePressStart.current;
         if (!origin || origin.customerId !== c.id) return;
+        mobilePointerY.current = event.clientY;
         if (!mobileDragGhost.current) {
           const dx = event.clientX - origin.x;
           const dy = event.clientY - origin.y;
@@ -626,8 +656,9 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         if (event.pointerType !== "touch") return;
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
-        if (mobileDragGhost.current && mobileDropSlot.current) moveCustomer(c.id,mobileDropSlot.current.id,mobileDropSlot.current.after);
+        stopMobileAutoScroll();
         if (mobileDragGhost.current && event.clientY < 190) onCreateTicket(c.id);
+        else if (mobileDragGhost.current && mobileDropSlot.current) moveCustomer(c.id,mobileDropSlot.current.id,mobileDropSlot.current.after);
         mobileDragGhost.current?.remove();
         mobileDragGhost.current = null;
         document.querySelectorAll(".customer-card").forEach(el => el.classList.remove("mobile-insert-before","mobile-insert-after","mobile-customer-drag-placeholder"));
@@ -641,6 +672,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         if (event.pointerType !== "touch") return;
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
+        stopMobileAutoScroll();
         mobileDragGhost.current?.remove();
         mobileDragGhost.current = null;
         document.querySelectorAll(".customer-card").forEach(el => el.classList.remove("mobile-insert-before","mobile-insert-after","mobile-customer-drag-placeholder"));
