@@ -6,8 +6,8 @@ import type { User } from "@supabase/supabase-js";
 import Workspace from "./workspace";
 import Landing from "./landing";
 
-export default function WorkspacePage() {
-  return <Suspense fallback={<main className="auth-shell"><div className="auth-card"><h1>Проверяем вашу сессию…</h1></div></main>}><AuthenticatedWorkspace /></Suspense>;
+export default function WorkspacePage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+  return <Suspense fallback={<main className="auth-shell"><div className="auth-card"><h1>Проверяем вашу сессию…</h1></div></main>}><AuthenticatedWorkspace searchParams={searchParams} /></Suspense>;
 }
 
 async function AuthenticatedWorkspace({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
