@@ -1,6 +1,6 @@
 -- Demo workspace seed for SupportFlow.
 -- Run once in Supabase SQL Editor after applying all migrations.
--- Public demo credentials: username "user", password "user".
+-- Public demo credentials: username "user", password "supportflow".
 -- All records below are fictional presentation data.
 
 do $$
@@ -16,7 +16,7 @@ begin
     confirmation_token,recovery_token,email_change_token_new,email_change
   ) values
   ('00000000-0000-0000-0000-000000000000',demo_user,'authenticated','authenticated',
-   'user@demo.supportflow.local',extensions.crypt('user',extensions.gen_salt('bf')),now(),
+   'user@demo.supportflow.local',extensions.crypt('supportflow',extensions.gen_salt('bf')),now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Alex Morgan","organization_name":"SupportFlow Demo"}'::jsonb,now(),now(),'','','',''),
   ('00000000-0000-0000-0000-000000000000',agent_one,'authenticated','authenticated',
@@ -31,7 +31,7 @@ begin
    'mia@demo.supportflow.local',extensions.crypt(extensions.gen_random_uuid()::text,extensions.gen_salt('bf')),now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Mia Patel","organization_name":"Demo Agent"}'::jsonb,now(),now(),'','','','')
-  on conflict (id) do nothing;
+  on conflict (id) do update set encrypted_password=excluded.encrypted_password,email_confirmed_at=now();
 
   insert into auth.identities (provider_id,user_id,identity_data,provider,last_sign_in_at,created_at,updated_at)
   values
