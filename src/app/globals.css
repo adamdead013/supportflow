@@ -922,3 +922,45 @@ body{min-width:320px}
     overscroll-behavior: none !important;
   }
 }
+
+
+@media (max-width:850px) and (pointer:coarse) {
+  .mobile-customer-drag-ghost {
+    opacity:.97!important;
+    transform:scale(.42)!important;
+    border:1px solid #c4b5fd!important;
+    border-radius:16px!important;
+    box-shadow:0 22px 55px #000b,0 0 0 2px #a78bfa!important;
+    transition:box-shadow 160ms ease,opacity 160ms ease;
+    will-change:left,top;
+  }
+  .customer-card.mobile-customer-drag-placeholder {
+    opacity:.22!important;
+    filter:saturate(.5);
+    border-style:dashed!important;
+    box-shadow:inset 0 0 0 1px #a78bfa55!important;
+  }
+  .customer-grid .customer-card.mobile-insert-before,
+  .customer-grid .customer-card.mobile-insert-after {
+    position:relative;
+  }
+  .customer-grid .customer-card.mobile-insert-before::before,
+  .customer-grid .customer-card.mobile-insert-after::after {
+    content:"";
+    position:absolute;
+    left:8px;right:8px;height:4px;
+    border-radius:99px;
+    background:#c4b5fd;
+    box-shadow:0 0 8px 2px #a78bfa,0 0 22px 5px #8b5cf6aa;
+    z-index:8;
+    pointer-events:none;
+    animation:customer-insert-pulse 1s ease-in-out infinite alternate;
+  }
+  .customer-grid .customer-card.mobile-insert-before::before {top:-7px}
+  .customer-grid .customer-card.mobile-insert-after::after {bottom:-7px}
+  body.mobile-card-drag-active {overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
+}
+@keyframes customer-insert-pulse {
+  from {opacity:.65;filter:brightness(.9)}
+  to {opacity:1;filter:brightness(1.35)}
+}
