@@ -562,7 +562,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
   } const save = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const values = new FormData(event.currentTarget); const input = { name: String(values.get("name") || "").trim(), email: String(values.get("email") || "").trim(), company: String(values.get("company") || "").trim(), plan: String(values.get("plan") || "Starter") }; if (editing) onUpdate(editing.id, input); else onCreate(input); setEditing(null); setFormOpen(false); }; return <><PageHeading eyebrow="КЛИЕНТЫ И ОБРАЩЕНИЯ" title="Клиенты" description="Знакомьтесь с людьми, которые стоят за каждым обращением." actions={<><button className="button subtle" onClick={() => { const input = document.getElementById("customer-search"); input?.focus(); }}><Search size={15} /> Найти клиента</button>{canManage && <button className="button primary" onClick={() => setFormOpen(true)}><Plus size={15} /> Добавить клиента</button>}</>} /><div className="customer-toolbar"><div className="table-search customer-search"><Search size={15} /><input id="customer-search" placeholder="Поиск клиентов…" value={search} onChange={e => setSearch(e.target.value)} /></div><span className="results-label">{listed.length} {listed.length === 1 ? "клиент" : listed.length < 5 ? "клиента" : "клиентов"}</span></div><div className="customer-grid">{orderedListed.map(c => { const count = tickets.filter(t => t.customer === c.id).length; const last = tickets.find(t => t.customer === c.id); return <article
       className={`panel customer-card ${draggedCustomer === c.id ? "customer-card-dragging mobile-customer-touch-dragging" : ""} ${dropTarget === c.id ? "customer-card-drop-target" : ""}`}
       key={c.id}
-      draggable
+      draggable={typeof window === "undefined" ? true : !window.matchMedia("(pointer: coarse)").matches}
       onTouchStart={event => {
         if ((event.target as HTMLElement).closest("button, a, input, select, textarea")) return;
         const touch = event.touches[0];
@@ -604,6 +604,7 @@ function CustomersPage({ customers: listed, tickets, search, setSearch, onSelect
         if (mobilePressTimer.current !== null) window.clearTimeout(mobilePressTimer.current);
         mobilePressTimer.current = null;
         mobilePressStart.current = null;
+        if (mobileCustomerDrag?.customerId === c.id) return;
         setMobileCustomerDrag(null);
         setDraggedCustomer(null);
       }}
