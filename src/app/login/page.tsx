@@ -11,7 +11,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login"); const [message, setMessage] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   useEffect(() => {
     const client = getSupabase(); if (!client) return;
-    const params = new URLSearchParams(window.location.search); const recovery = params.get("type") === "recovery" || window.location.hash.includes("type=recovery");
+    const params = new URLSearchParams(window.location.search); const recovery = params.get("type") === "recovery" || window.location.hash.includes("type=recovery");\n    if (params.get("mode") === "signup") queueMicrotask(() => setMode("signup"));
     if (recovery) queueMicrotask(() => setMode("recover"));
     void client.auth.getSession().then(({ data: { session } }) => {
       writeSessionCookie(session?.access_token ?? null, session?.expires_at);
