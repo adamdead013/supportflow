@@ -10,12 +10,12 @@ export default function WorkspacePage() {
   return <Suspense fallback={<main className="auth-shell"><div className="auth-card"><h1>Проверяем вашу сессию…</h1></div></main>}><AuthenticatedWorkspace /></Suspense>;
 }
 
-async function AuthenticatedWorkspace() {
+async function AuthenticatedWorkspace({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return <Workspace initialUser={null} />;
   const token = (await cookies()).get("sf_access_token")?.value;
-  if (!token) return <Landing />;
+  if (!token) {\n    const { invite } = await searchParams;\n    if (invite) redirect(`/login?invite=${encodeURIComponent(invite)}`);\n    return <Landing />;\n  }
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: { user }, error } = await supabase.auth.getUser(decodeURIComponent(token));
   if (error || !user) redirect("/login?next=%2F");
