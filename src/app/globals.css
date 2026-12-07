@@ -689,3 +689,14 @@ button :is(span, small) {
 .badge.in-progress { color: #71c9e7; }
 .badge.waiting { color: #efbc74; }
 .badge.resolved { color: #70cea1; }
+
+/* Customer cards: clearer hierarchy and readable metadata */
+.customer-card { padding: 17px; }
+.customer-card h3 { font-size: 15px; margin: 13px 0 5px; }
+.customer-company { font-size: 12px; }
+.customer-email { font-size: 11px; margin-top: 11px; }
+.customer-card-bottom { margin-top: 15px; padding-top: 11px; }
+.plan-pill { font-size: 11px; padding: 5px 8px; }
+.customer-card-bottom > button { font-size: 11px; }
+.last-ticket { font-size: 11px; margin-top: 11px; padding-top: 9px; }
+.last-ticket span { font-size: 10px; }
